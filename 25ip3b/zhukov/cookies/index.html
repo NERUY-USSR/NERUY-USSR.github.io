@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Жуков С.С. — Лабораторная работа: файлы cookie</title>
+<style>
+  :root{
+    --bg:#eef3fb;
+    --card:#ffffff;
+    --ink:#172033;
+    --muted:#63708a;
+    --line:#e3e9f4;
+    --accent:#2f6fed;
+    --accent2:#7b5cf0;
+    --ok:#0f9d6a;
+    --okbg:#e9f9f2;
+    --code:#0f172a;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(900px 420px at 12% -10%, #dbe7ff 0%, transparent 60%),
+      radial-gradient(800px 420px at 100% 0%, #e9e1ff 0%, transparent 55%),
+      var(--bg);
+    padding:34px 20px 46px;
+  }
+  main{max-width:1080px;margin:0 auto}
+  .hero{
+    position:relative;
+    overflow:hidden;
+    border-radius:24px;
+    padding:34px 38px 30px;
+    color:#fff;
+    background:linear-gradient(125deg,#16357c 0%,#2f6fed 58%,#7b5cf0 100%);
+    box-shadow:0 24px 60px rgba(29,64,148,.28);
+  }
+  .hero:after{
+    content:"";position:absolute;right:-90px;top:-110px;width:330px;height:330px;
+    border-radius:50%;background:rgba(255,255,255,.10);
+  }
+  .hero:before{
+    content:"";position:absolute;right:70px;bottom:-150px;width:260px;height:260px;
+    border-radius:50%;background:rgba(255,255,255,.07);
+  }
+  .badge{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;font-weight:700;letter-spacing:.10em;text-transform:uppercase;
+    background:rgba(255,255,255,.16);
+    border:1px solid rgba(255,255,255,.26);
+    padding:8px 12px;border-radius:999px;
+  }
+  .badge span{width:7px;height:7px;border-radius:50%;background:#7cf0c1;box-shadow:0 0 0 4px rgba(124,240,193,.18)}
+  h1{margin:18px 0 8px;font-size:36px;line-height:1.12;letter-spacing:-.02em}
+  .sub{margin:0;color:#dbe7ff;font-size:16px}
+  .student{
+    position:relative;z-index:1;
+    margin-top:26px;padding-top:22px;border-top:1px solid rgba(255,255,255,.22);
+    display:flex;align-items:center;gap:15px;flex-wrap:wrap;
+  }
+  .avatar{
+    width:56px;height:56px;border-radius:16px;display:grid;place-items:center;
+    background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+    font-weight:800;font-size:20px;letter-spacing:.02em;
+  }
+  .name{font-size:21px;font-weight:750}
+  .meta{color:#dbe7ff;font-size:14px;margin-top:3px}
+  .today{margin-left:auto;font-size:13px;color:#eaf1ff;background:rgba(255,255,255,.13);
+    border:1px solid rgba(255,255,255,.2);padding:8px 12px;border-radius:10px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:24px 26px;margin-top:18px;box-shadow:0 10px 30px rgba(30,53,100,.06);
+  }
+  .status{
+    border-color:#bdebd7;background:linear-gradient(180deg,#f4fdf9 0%,#ffffff 72%);
+  }
+  .status-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .status-head h2{margin:0;font-size:20px}
+  .dot{width:11px;height:11px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 5px rgba(15,157,106,.13);flex:none}
+  .status p{margin:12px 0 0;color:var(--muted);line-height:1.55;font-size:14.5px;max-width:860px}
+  .cookie-pill{
+    margin-top:16px;display:inline-flex;align-items:center;gap:10px;
+    background:#0f172a;color:#d7e3ff;border-radius:12px;padding:12px 16px;
+    font-family:Consolas,"Cascadia Mono",monospace;font-size:15px;
+    box-shadow:0 8px 20px rgba(15,23,42,.18);
+  }
+  .cookie-pill b{color:#7cf0c1}
+  .grid{display:grid;grid-template-columns:1.12fr .88fr;gap:18px}
+  h2{font-size:18px;margin:0 0 16px;letter-spacing:-.01em}
+  h2 code{font-family:Consolas,"Cascadia Mono",monospace;font-size:.92em;background:#eef3ff;color:#2446a8;
+    padding:2px 7px;border-radius:7px}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:#7a879e;font-weight:700}
+  tr:last-child td{border-bottom:0}
+  td.k{color:var(--muted);width:42%}
+  td.v{font-weight:600}
+  code,.mono{font-family:Consolas,"Cascadia Mono",monospace}
+  .codebox{
+    background:var(--code);color:#dbe7ff;border-radius:12px;padding:14px 16px;
+    font-family:Consolas,"Cascadia Mono",monospace;font-size:13.5px;line-height:1.55;
+    overflow-wrap:anywhere;margin:0;
+  }
+  .codebox .s{color:#7cf0c1}
+  .codebox .p{color:#8fb4ff}
+  .diag{display:grid;grid-template-columns:150px 1fr;gap:9px 16px;font-size:14px;line-height:1.45}
+  .diag dt{color:var(--muted)}
+  .diag dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .ok{color:var(--ok);font-weight:700}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px;background:var(--okbg);color:#0b7c55}
+  .note{margin:14px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+  details summary{cursor:pointer;font-weight:700;font-size:15px;color:#2446a8}
+  details[open] summary{margin-bottom:14px}
+  .cookies-table td{font-family:Consolas,"Cascadia Mono",monospace;font-size:13px}
+  footer{text-align:center;color:#7a879e;font-size:12.5px;margin-top:24px;line-height:1.6}
+  footer b{color:#4d5b75}
+  .host{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:5px 10px;font-weight:700;color:#42506b}
+  @media (max-width:820px){
+    .grid{grid-template-columns:1fr}
+    h1{font-size:29px}
+    .hero{padding:28px 24px}
+    .today{margin-left:0}
+  }
+  @media print{
+    body{background:#fff;padding:0}
+    .hero{box-shadow:none}
+    .card{box-shadow:none;break-inside:avoid}
+  }
+</style>
+</head>
+<body>
+<main>
+  <header class="hero">
+    <div class="badge"><span></span>Лабораторная работа · HTTP Cookie</div>
+    <h1>Персональная страница студента</h1>
+    <p class="sub">Установка, сохранение и проверка файла cookie на хостинге GitHub Pages</p>
+    <div class="student">
+      <div class="avatar">ЖС</div>
+      <div>
+        <div class="name">Жуков С.С.</div>
+        <div class="meta">Группа 25ИП3Б</div>
+      </div>
+      <div class="today" id="today">—</div>
+    </div>
+  </header>
+
+  <section class="card status">
+    <div class="status-head">
+      <span class="dot"></span>
+      <h2>Cookie <code>student</code> успешно установлен</h2>
+      <span class="tag">Сохранён браузером</span>
+    </div>
+    <p>
+      При открытии страницы JavaScript создаёт cookie с именем <b>student</b> и значением
+      <b>zhukov</b> (фамилия латинскими буквами). Срок действия — <b>30 дней</b>,
+      что превышает требуемый минимум в один день.
+    </p>
+    <div class="cookie-pill">document.cookie → <b id="pillCookie">student=zhukov</b></div>
+  </section>
+
+  <div class="grid">
+    <section class="card">
+      <h2>Параметры cookie</h2>
+      <table>
+        <tbody>
+          <tr><td class="k">Имя (Name)</td><td class="v mono">student</td></tr>
+          <tr><td class="k">Значение (Value)</td><td class="v mono">zhukov</td></tr>
+          <tr><td class="k">Срок действия (Expires)</td><td class="v" id="expiresText">—</td></tr>
+          <tr><td class="k">Домен (Domain)</td><td class="v" id="domainText">—</td></tr>
+          <tr><td class="k">Путь (Path)</td><td class="v mono">/</td></tr>
+          <tr><td class="k">SameSite</td><td class="v">Lax</td></tr>
+          <tr><td class="k">Secure</td><td class="v">Да — только по HTTPS</td></tr>
+          <tr><td class="k">HttpOnly</td><td class="v">Нет — cookie доступен из JavaScript</td></tr>
+        </tbody>
+      </table>
+      <p class="note">
+        Cookie установлен как host-only: атрибут Domain не задан, поэтому он действует
+        только на текущем хосте и не передаётся поддоменам.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Проверка в браузере</h2>
+      <dl class="diag">
+        <dt>Статус</dt><dd class="ok" id="statusText">Проверка…</dd>
+        <dt>document.cookie</dt><dd class="mono" id="rawCookie">—</dd>
+        <dt>Cookie на странице</dt><dd id="cookieCount">—</dd>
+        <dt>Адрес страницы</dt><dd class="mono" id="pageUrl">—</dd>
+        <dt>Протокол</dt><dd id="protocolText">—</dd>
+        <dt>Хост</dt><dd id="hostText">—</dd>
+        <dt>Часовой пояс</dt><dd id="tzText">—</dd>
+        <dt>Браузер</dt><dd id="uaText">—</dd>
+      </dl>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Все cookie, доступные странице</h2>
+    <table class="cookies-table">
+      <thead><tr><th>№</th><th>Имя</th><th>Значение</th><th>Длина</th></tr></thead>
+      <tbody id="cookiesBody">
+        <tr><td colspan="4">Чтение…</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      Список получен через <span class="mono">document.cookie</span>. Атрибуты Expires, Domain,
+      Path и Secure в этой строке не отображаются — их можно увидеть в DevTools:
+      <span class="mono">Application → Storage → Cookies</span>.
+    </p>
+  </section>
+
+  <section class="card">
+    <details>
+      <summary>Код установки cookie (JavaScript)</summary>
+      <pre class="codebox"><code><span class="p">&lt;script&gt;</span>
+  <span class="p">const</span> expires = <span class="p">new</span> Date(Date.now() + 30 * 24 * 60 * 60 * 1000);
+  document.cookie = <span class="s">"student=zhukov; expires="</span> + expires.toUTCString() +
+                    <span class="s">"; path=/; SameSite=Lax; Secure"</span>;
+<span class="p">&lt;/script&gt;</span></code></pre>
+      <p class="note">
+        Значение cookie — <b>zhukov</b>, срок жизни — 30 суток. Флаги <b>SameSite=Lax</b>
+        и <b>Secure</b> обеспечивают безопасную передачу cookie только по HTTPS.
+      </p>
+    </details>
+  </section>
+
+  <footer>
+    Страница размещена на хостинге <span class="host">GitHub Pages</span> — не на сервере университета.<br>
+    Жуков С.С. · группа 25ИП3Б · <span id="footerDate">2026</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var COOKIE_NAME = "student";
+  var COOKIE_VALUE = "zhukov";
+  var LIFETIME_DAYS = 30;
+  var expiresDate = new Date(Date.now() + LIFETIME_DAYS * 24 * 60 * 60 * 1000);
+
+  // Устанавливаем (обновляем) cookie при каждом открытии страницы.
+  document.cookie = COOKIE_NAME + "=" + COOKIE_VALUE +
+    "; expires=" + expiresDate.toUTCString() +
+    "; path=/; SameSite=Lax; Secure";
+
+  function $(id) { return document.getElementById(id); }
+
+  function readCookies() {
+    if (!document.cookie) return [];
+    return document.cookie.split("; ").filter(Boolean).map(function (part) {
+      var i = part.indexOf("=");
+      return i < 0
+        ? { name: part, value: "" }
+        : { name: part.slice(0, i), value: part.slice(i + 1) };
+    });
+  }
+
+  var cookies = readCookies();
+  var student = cookies.filter(function (c) { return c.name === COOKIE_NAME; })[0];
+  var fmtDate = new Intl.DateTimeFormat("ru-RU", {
+    day: "2-digit", month: "2-digit", year: "numeric"
+  });
+  var today = new Intl.DateTimeFormat("ru-RU", {
+    day: "numeric", month: "long", year: "numeric"
+  }).format(new Date());
+
+  $("today").textContent = today;
+  $("footerDate").textContent = new Date().getFullYear();
+  $("expiresText").textContent = fmtDate.format(expiresDate) + " (через " + LIFETIME_DAYS + " дней)";
+  $("domainText").textContent = location.hostname + " (host-only)";
+  $("pillCookie").textContent = student ? student.name + "=" + student.value : "cookie не найден";
+  $("rawCookie").textContent = document.cookie || "(пусто)";
+  $("cookieCount").textContent = cookies.length;
+  $("pageUrl").textContent = location.href;
+  $("protocolText").textContent = location.protocol;
+  $("hostText").textContent = location.host;
+  $("tzText").textContent = Intl.DateTimeFormat().resolvedOptions().timeZone || "—";
+  $("uaText").textContent = navigator.userAgent;
+
+  $("statusText").textContent = student && student.value === COOKIE_VALUE
+    ? "Cookie найден и прочитан"
+    : "Cookie не найден";
+
+  var body = $("cookiesBody");
+  body.innerHTML = "";
+  if (!cookies.length) {
+    var empty = document.createElement("tr");
+    empty.innerHTML = '<td colspan="4">Cookie не найдены</td>';
+    body.appendChild(empty);
+  } else {
+    cookies.forEach(function (c, index) {
+      var tr = document.createElement("tr");
+      [String(index + 1), c.name, c.value, String(c.value.length)].forEach(function (text) {
+        var td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      });
+      body.appendChild(tr);
+    });
+  }
+})();
+</script>
+</body>
+</html>
